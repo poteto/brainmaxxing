@@ -30,7 +30,7 @@ from datetime import date, datetime
 def extract_messages(fpath: str) -> list[str]:
     """Extract user and assistant text messages from a JSONL conversation file."""
     messages = []
-    with open(fpath) as f:
+    with open(fpath, encoding="utf-8") as f:
         for line in f:
             try:
                 d = json.loads(line)
@@ -88,11 +88,15 @@ def main():
 
     args = parser.parse_args()
 
+    if args.batches < 1:
+        parser.error("--batches must be at least 1")
+
     os.makedirs(args.output_dir, exist_ok=True)
 
     # Find conversation files, applying size and date filters
     files = []
-    for f in glob.glob(f"{args.project_dir}/*.jsonl"):
+    pattern = os.path.join(glob.escape(args.project_dir), "*.jsonl")
+    for f in glob.glob(pattern):
         if os.path.getsize(f) < args.min_size:
             continue
         if args.from_date or args.to_date:
@@ -117,11 +121,11 @@ def main():
     # Extract messages
     extracted = []
     for idx, fpath in enumerate(files):
-        fname = os.path.basename(fpath).replace(".jsonl", "")
+        fname = os.path.basename(fpath).removesuffix(".jsonl")
         out_path = f"{args.output_dir}/{idx:03d}_{fname}.txt"
         messages = extract_messages(fpath)
         if messages:
-            with open(out_path, "w") as out:
+            with open(out_path, "w", encoding="utf-8") as out:
                 out.write("\n\n".join(messages))
             extracted.append(out_path)
 
@@ -137,7 +141,7 @@ def main():
         if not batch_files:
             continue
         manifest = f"{batch_dir}/batch_{b}.txt"
-        with open(manifest, "w") as mf:
+        with open(manifest, "w", encoding="utf-8") as mf:
             mf.write("\n".join(batch_files) + "\n")
         print(f"Batch {b}: {len(batch_files)} conversations", file=sys.stderr)
 
