@@ -16,7 +16,10 @@ INDEX="${BRAIN_DIR}/index.md"
 
 # All .md files except index.md — relative paths without .md extension
 disk=$(find "$BRAIN_DIR" -name "*.md" ! -name "index.md" -type f \
-    | sed "s|^${BRAIN_DIR}/||; s|\.md$||" \
+    | while IFS= read -r path; do
+        rel="${path#"${BRAIN_DIR}/"}"
+        printf '%s\n' "${rel%.md}"
+      done \
     | sort)
 
 # Wikilinks in current index
@@ -36,7 +39,7 @@ emit_files() {
 }
 
 # Collect all top-level directories
-dirs=$(echo "$disk" | grep '/' | sed 's|/.*||' | sort -u)
+dirs=$(printf '%s\n' "$disk" | grep '/' | sed 's|/.*||' | sort -u || true)
 
 # Rebuild index
 {
@@ -44,8 +47,10 @@ dirs=$(echo "$disk" | grep '/' | sed 's|/.*||' | sort -u)
     for section in $dirs; do
         files=$(echo "$disk" | grep "^${section}\(/\|$\)" || true)
         [ -z "$files" ] && continue
-        # Capitalize first letter for header
-        header="$(echo "$section" | sed 's/./\U&/')"
+        # Capitalize first letter portably (GNU and BSD/macOS sed differ on \U)
+        first=$(printf '%s' "$section" | cut -c1 | tr '[:lower:]' '[:upper:]')
+        rest=$(printf '%s' "$section" | cut -c2-)
+        header="${first}${rest}"
         printf '\n## %s\n' "$header"
         echo "$files" | emit_files
     done
