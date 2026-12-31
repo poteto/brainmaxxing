@@ -6,6 +6,11 @@
 dir="${1:?Usage: snapshot.sh <dir> <output-file>}"
 output="${2:?Usage: snapshot.sh <dir> <output-file>}"
 
+if [ ! -d "$dir" ]; then
+  echo "snapshot.sh: not a directory: $dir" >&2
+  exit 1
+fi
+
 : > "$output"
 
 find "$dir" -name '*.md' -type f -not -path '*/node_modules/*' | sort | while IFS= read -r f; do
