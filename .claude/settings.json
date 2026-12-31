@@ -6,18 +6,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/inject-brain.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/inject-brain.sh\""
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "brain/",
+        "matcher": "Edit|Write|Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/auto-index-brain.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-index-brain.sh\""
           }
         ]
       }
