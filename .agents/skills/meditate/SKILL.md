@@ -49,6 +49,12 @@ Check all reports for findings that belong in skill files, not `brain/`. Update 
 
 Apply all changes directly. The user reviews the diff.
 
+**Exception: auto-memory.** It lives outside the repo (`~/.claude/projects/<project>/memory/`), so deletions never show up in the diff and git can't restore them. Before changing any stale memory:
+
+1. List each entry to delete or rewrite, with a one-line reason
+2. Wait for the user to approve the list. No approval, no change
+3. Copy the memory directory to a sibling `memory-backup-<timestamp>/`, then apply only the approved entries
+
 - **Outdated notes**: Update or delete
 - **Redundant notes**: Merge into the stronger note, delete the weaker
 - **Low-value notes**: Delete
