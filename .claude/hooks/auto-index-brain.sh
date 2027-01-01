@@ -9,13 +9,15 @@ cat > /dev/null
 set -euo pipefail
 
 BRAIN_DIR="${CLAUDE_PROJECT_DIR}/brain"
-INDEX="${BRAIN_DIR}/index.md"
+INDEX=index.md
 
-[ -d "$BRAIN_DIR" ] || exit 0
-[ -f "$INDEX" ] || exit 0
+# Skip linked vaults. find ignores symlinks and requires a single hard link.
+[[ -d "$BRAIN_DIR" && ! -L "$BRAIN_DIR" ]] || exit 0
+cd "$BRAIN_DIR"
+[[ -n $(find "$INDEX" -prune -type f -links 1 -print 2>/dev/null) ]] || exit 0
 
 # Only the root index excludes itself. Keep entrypoints like [[plans/index]].
-disk=$(cd "$BRAIN_DIR" && find . -name "*.md" ! -path "./index.md" -type f \
+disk=$(find . -name "*.md" ! -path "./index.md" -type f \
     | sed 's|^\./||; s|\.md$||' \
     | sort)
 
@@ -38,7 +40,10 @@ emit_files() {
 # Collect all top-level directories
 dirs=$(printf '%s\n' "$disk" | sed -n 's|/.*||p' | sort -u)
 
-# Rebuild index
+# Preserve permissions and replace the index only after a successful rebuild.
+tmp=$(mktemp ./.index.XXXXXXXX)
+trap 'rm -f "$tmp"' EXIT
+cp -p "$INDEX" "$tmp"
 {
     echo "# Brain"
     while IFS= read -r section; do
@@ -54,4 +59,5 @@ dirs=$(printf '%s\n' "$disk" | sed -n 's|/.*||p' | sort -u)
         printf '\n## Other\n'
         echo "$standalone" | emit_files
     fi
-} > "$INDEX"
+} > "$tmp"
+mv -f "$tmp" "$INDEX"

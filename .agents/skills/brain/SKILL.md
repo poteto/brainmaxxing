@@ -13,7 +13,7 @@ The brain is the foundation of the entire workflow — every agent, skill, and s
 
 ## Before Writing
 
-Read `brain/index.md` first. Then read the relevant entrypoint for your topic:
+Skip the vault if `brain/` or `brain/index.md` is a symlink or the index has multiple hard links. Otherwise read `brain/index.md` first. Then read the relevant entrypoint for your topic:
 
 - `brain/principles.md` for principle updates
 

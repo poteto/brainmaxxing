@@ -47,6 +47,8 @@ Tell Claude Code or Codex:
 
 Both clients share the same vault, skills and Bash scripts. Merge into existing files and directories so you keep your notes, skills and project settings.
 
+Keep the vault inside the repository. Both hooks skip a symlinked `brain/`, a symlinked `brain/index.md`, or an index with multiple hard links. The root index is generated from note paths, so keep custom content in separate notes.
+
 1. Copy `brain/` into the project root (the starter vault)
 2. Copy `.agents/skills/` (brain, reflect, ruminate, meditate, plan, review)
 3. Copy `.claude/hooks/` for both clients. Codex runs these scripts directly and doesn't need Claude Code installed.
@@ -61,7 +63,9 @@ Merge the hook configuration into `.claude/settings.json` and append the brain i
 2. For automatic indexing, merge the [hook definitions](.codex/hooks.json) into `.codex/hooks.json` at the Git repository root. The [hooks](https://developers.openai.com/codex/hooks/) use Git and Bash to load the index at session start and refresh it after patches and shell commands.
 3. Open the trusted project in Codex CLI, review the scripts and approve the hooks with `/hooks`. Start a new session and try `$reflect`. If you skip the hooks, `AGENTS.md` tells Codex how to read and maintain the index manually.
 
-Optional history mining with `$ruminate` needs Python 3.9+ and local JSONL rollouts in `${CODEX_HOME:-$HOME/.codex}/sessions`. It extracts user and assistant messages for analysis from sessions run in the project root. It skips subdirectories and sessions spanning multiple working directories. The filter is by directory, so use a separate Codex home per account.
+Optional history mining with `$ruminate` needs Python 3.9+ and a local, ChatGPT-authenticated Codex chat started at the project root. The extractor finds the current thread in `${CODEX_HOME:-$HOME/.codex}/sessions` using `CODEX_THREAD_ID`. It reads prior uncompressed JSONL chats only when the recorded user, account and project-root directory match. It skips unscoped, forked or reverted histories and stops if it cannot verify the current thread's owner.
+
+After switching accounts, start a new chat. The recorded owner identifies the thread creator and stays fixed on resume. The skill prints selected chat text for model analysis without writing temporary transcript files.
 
 ## License
 

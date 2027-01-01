@@ -14,12 +14,12 @@ description: >-
 ### 1. Build snapshots
 
 ```bash
-OUT_DIR=$(mktemp -d) || exit 1
-sh .agents/skills/meditate/scripts/snapshot.sh brain/ "$OUT_DIR/brain.md"
-sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ "$OUT_DIR/skills.md"
+snapshots=$(mktemp -d) || exit 1
+sh .agents/skills/meditate/scripts/snapshot.sh brain/ "$snapshots/brain.md"
+sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ "$snapshots/skills.md"
 ```
 
-Pass the printed paths to the agents. Remove this temporary directory after the read-only passes, including on early exit.
+Run the block in one shell. Pass the two printed paths to the agents. After the read-only passes, including on early exit, remove only those two files by their exact paths, then use `rmdir` on their empty parent. Shell variables do not persist between tool calls.
 
 Use the project's `AGENTS.md` in Codex. In Claude Code, use `CLAUDE.md` and the project auto-memory directory (`~/.claude/projects/<project>/memory/`) if present.
 
