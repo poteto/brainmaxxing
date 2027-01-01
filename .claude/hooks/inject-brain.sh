@@ -1,10 +1,14 @@
 #!/bin/bash
 # Inject brain index at session start so the agent knows what knowledge is available.
 
-BRAIN_INDEX="$CLAUDE_PROJECT_DIR/brain/index.md"
+set -eu
 
-if [ -f "$BRAIN_INDEX" ]; then
-  echo "Brain vault index — read the relevant files before acting:"
-  echo ""
-  cat "$BRAIN_INDEX"
-fi
+BRAIN_DIR="${CLAUDE_PROJECT_DIR}/brain"
+# Skip linked vaults. find ignores symlinks and requires a single hard link.
+[[ -d "$BRAIN_DIR" && ! -L "$BRAIN_DIR" ]] || exit 0
+cd "$BRAIN_DIR"
+[[ -n $(find index.md -prune -type f -links 1 -print 2>/dev/null) ]] || exit 0
+
+echo "Brain vault index — read the relevant files before acting:"
+echo ""
+cat index.md

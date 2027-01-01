@@ -10,7 +10,7 @@ description: >-
 
 Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. **Do NOT implement anything — the plan is the deliverable.**
 
-**Use Tasks to track progress.** Create a task for each step (TaskCreate), mark each in_progress when starting and completed when done (TaskUpdate). Check TaskList after completing each step.
+Track each step with the available plan or task tools, or use a checklist.
 
 ## Step 0 — Triage Complexity
 
@@ -33,7 +33,7 @@ Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked pri
 
 ## Step 2 — Define Scope and Constraints
 
-Use `AskUserQuestion` to resolve ambiguity before exploring the codebase:
+Ask the user to resolve ambiguity before exploring the codebase:
 
 - What is in scope vs explicitly out of scope?
 - Are there constraints (dependencies, platform requirements, existing patterns to preserve)?
@@ -43,9 +43,7 @@ Frame questions with concrete options. If the request is already clear, confirm 
 
 ## Step 3 — Explore Context with Subagents
 
-**Always** delegate exploration to subagents via the `Task` tool. Never do large-scale codebase exploration in the main context.
-
-Spawn exploration agents (subagent_type: `Explore`) to:
+Delegate exploration to read-only subagents when available. Otherwise use focused searches yourself to:
 - Read existing code in affected areas
 - Identify patterns, conventions, and dependencies
 - Map architecture relevant to the change
@@ -57,7 +55,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
-If the plan touches a domain **not covered** by installed skills, use `find-skills` to search for a relevant skill. If one is found, install it (project-local) and incorporate its guidance. Note what was installed so the user can see it. After the plan is written, delete any one-off skills that won't be needed again.
+If the plan touches a domain **not covered** by installed skills, use `find-skills` if available to search for a relevant skill. If one is found, install it (project-local) and incorporate its guidance. Note what was installed so the user can see it. After the plan is written, delete any one-off skills that won't be needed again.
 
 ## Step 5 — Write the Plan
 
@@ -147,7 +145,7 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
+The auto-index hook maintains `brain/index.md`. If it's disabled, add the missing links yourself.
 
 ## Step 8 — Present to User
 
