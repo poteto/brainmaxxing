@@ -14,9 +14,9 @@ INDEX="${BRAIN_DIR}/index.md"
 [ -d "$BRAIN_DIR" ] || exit 0
 [ -f "$INDEX" ] || exit 0
 
-# All .md files except index.md — relative paths without .md extension
-disk=$(find "$BRAIN_DIR" -name "*.md" ! -name "index.md" -type f \
-    | sed "s|^${BRAIN_DIR}/||; s|\.md$||" \
+# Only the root index excludes itself. Keep entrypoints like [[plans/index]].
+disk=$(cd "$BRAIN_DIR" && find . -name "*.md" ! -path "./index.md" -type f \
+    | sed 's|^\./||; s|\.md$||' \
     | sort)
 
 # Wikilinks in current index
@@ -36,25 +36,22 @@ emit_files() {
 }
 
 # Collect all top-level directories
-dirs=$(echo "$disk" | grep '/' | sed 's|/.*||' | sort -u)
+dirs=$(printf '%s\n' "$disk" | sed -n 's|/.*||p' | sort -u)
 
 # Rebuild index
 {
     echo "# Brain"
-    for section in $dirs; do
-        files=$(echo "$disk" | grep "^${section}\(/\|$\)" || true)
-        [ -z "$files" ] && continue
-        # Capitalize first letter for header
-        header="$(echo "$section" | sed 's/./\U&/')"
+    while IFS= read -r section; do
+        [ -n "$section" ] || continue
+        header=$(printf '%s\n' "$section" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')
         printf '\n## %s\n' "$header"
-        echo "$files" | emit_files
-    done
+        printf '%s\n' "$disk" | awk -F/ -v dir="$section" '$1 == dir' | emit_files
+    done <<< "$dirs"
 
-    # Standalone files (not in any subdirectory)
-    standalone=$(echo "$disk" | grep -v '/' || true)
+    # A note like principles.md is already listed under its matching directory.
+    standalone=$(printf '%s\n' "$disk" | grep -v '/' | grep -Fvx -e "$dirs" || true)
     if [ -n "$standalone" ]; then
         printf '\n## Other\n'
         echo "$standalone" | emit_files
     fi
-    echo ""
 } > "$INDEX"

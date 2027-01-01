@@ -1,39 +1,39 @@
 # Agent Prompt Specs
 
-All agents are spawned as `subagent_type: "general-purpose"`. All agents are **read-only** — they return structured markdown reports, no edits.
+Both passes are **read-only**. Return structured markdown reports without editing files.
 
 ## Common prompt inclusions
 
 Every agent prompt should include:
-- Brain snapshot path: `/tmp/brain-snapshot.md` — Read this one file for all brain content
+- The supplied brain snapshot path for all brain content
 - Brain vault path: `brain/`
-- Use Glob/Grep only for **codebase verification**, not for reading brain/skill files
+- Use file searches only for **codebase verification**
 - Return a structured markdown report
 
 ## Auditor
 
-**Inputs:** brain snapshot, auto-memory directory path, CLAUDE.md path.
+**Inputs:** brain snapshot, project instructions (`AGENTS.md` or `CLAUDE.md`), project auto-memory directory if supplied.
 
 Prompt spec:
 
-- Read `/tmp/brain-snapshot.md` and parse it to build a wikilink map — no individual brain file reads needed
+- Parse the supplied brain snapshot to build a wikilink map
 - Use the file headers (`=== path ===`) as the on-disk file list for orphan detection
-- Cross-reference each note against the current codebase state (check if referenced files, patterns, tools, or decisions still exist) — the only part that requires Read/Grep/Glob calls
+- Cross-reference each note against the current codebase state (check if referenced files, patterns, tools, or decisions still exist)
 - Flag notes as:
   - **Outdated**: References code, tools, patterns, or decisions that no longer exist or have changed
   - **Redundant**: Says the same thing as another note
-  - **Low-value**: Fails the test: "Would Claude reliably get this wrong without this note, AND does it come up often or cause real damage?" If not both, flag it.
+  - **Low-value**: Fails the test: "Would the agent reliably get this wrong without this note, AND does it come up often or cause real damage?" If not both, flag it.
   - **Verbose**: Could convey the same information in fewer words
   - **Orphaned**: Exists on disk but is not linked from any index or other brain file
-- **Audit CLAUDE.md**: Flag sections that are outdated, redundant with brain notes or skill instructions, or could be condensed. Check that instructions match actual project structure.
-- **Audit auto-memory files**: Read MEMORY.md and linked files. Flag:
+- **Audit project instructions**: Flag sections that are outdated, redundant with brain notes or skill instructions, or could be condensed. Check that instructions match actual project structure.
+- **Only if a project auto-memory directory was supplied**: Read its MEMORY.md and linked files. Flag:
   - **Stale session state**: Entries referencing completed work, old session IDs, or finished tasks
   - **Duplicated in brain**: Entries that duplicate brain note content
-- Produce a report with brain, CLAUDE.md, and memory findings separated. Each item: what's flagged, why, and suggested action (update, merge, condense, or delete).
+- Separate findings by input, omitting absent inputs. Each item: what's flagged, why, and suggested action (update, merge, condense, or delete).
 
 ## Reviewer
 
-**Inputs:** brain snapshot, skills snapshot (`/tmp/skills-snapshot.md`), auditor report, `brain/principles.md`.
+**Inputs:** brain snapshot, skills snapshot, auditor report, `brain/principles.md`.
 
 Single agent that combines synthesis, distillation, and skill review in one pass. Produces three report sections.
 
@@ -60,7 +60,7 @@ Prompt spec:
   - Does it miss a structural enforcement opportunity? (can an instruction become a lint rule, script, metadata flag, or runtime check?)
   - Does it duplicate instructions that a mechanism already handles?
   - Is it missing a principle that would improve reliability?
-- Audit each skill's `description` frontmatter for context bloat — cut what Claude can infer. Keep only distinctive triggers and core purpose.
+- Audit each skill's `description` frontmatter for context bloat — cut what the agent can infer. Keep only distinctive triggers and core purpose.
 - Prioritize structural enforcement over textual instructions
 
 ## Report Template
@@ -72,7 +72,7 @@ Use this format when presenting the consolidated summary:
 - X notes flagged (Y outdated, Z redundant, V low-value, U verbose, W orphaned)
 - [list each with one-line reason]
 
-## Audit Results — CLAUDE.md
+## Audit Results — Project Instructions
 - X sections flagged (Y outdated, Z redundant, V verbose)
 - [list each with one-line reason]
 
