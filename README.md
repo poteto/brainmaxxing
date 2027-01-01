@@ -53,3 +53,4 @@ It needs to:
 ## License
 
 MIT
+Lab 1.6 test 
