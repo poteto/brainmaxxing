@@ -7,32 +7,34 @@ description: >-
 
 # Meditate
 
-**Quality bar:** A note earns its place by being **high-signal** (Claude would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
+**Quality bar:** A note earns its place by being **high-signal** (the agent would reliably get this wrong without it), **high-frequency** (comes up in most sessions or most tasks of a type), or **high-impact** (getting it wrong causes significant damage or wasted work). Everything else is noise. A lean, precise brain outperforms a comprehensive but bloated one.
 
 ## Process
 
 ### 1. Build snapshots
 
 ```bash
-sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
-sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ /tmp/skills-snapshot.md
+snapshots=$(mktemp -d) || exit 1
+sh .agents/skills/meditate/scripts/snapshot.sh brain/ "$snapshots/brain.md"
+sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ "$snapshots/skills.md"
 ```
 
-Files are delimited with `=== path/to/file.md ===` headers. Also locate the auto-memory directory (`~/.claude/projects/<project>/memory/`).
+Save both printed paths for the audit and review. Remove the two snapshots and their empty temporary directory when the passes finish, even if you skip the review.
+
+Use the project's `AGENTS.md` in DSH. In Claude Code, use `CLAUDE.md` and include the project's auto-memory directory (`~/.claude/projects/<project>/memory/`) if it exists.
 
 ### 2. Auditor (blocking — its report feeds step 3)
 
-Spawn `general-purpose` subagent. See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, auto-memory path, CLAUDE.md path.
+Follow the [audit and review prompts](references/agents.md). Use a read-only subagent for each pass when available, or perform the passes yourself.
 
-Audits brain notes, CLAUDE.md, and auto-memory for staleness, redundancy, low-value content, verbosity, and orphans. Returns a categorized report.
+Audit the brain snapshot, project instructions, and any auto-memory supplied in step 1 for staleness, redundancy, low-value content, verbosity, and orphans. Return a categorized report.
 
 **Early-exit gate:** If the auditor finds fewer than 3 actionable items, skip step 3 and go directly to step 4.
 
 ### 3. Reviewer (after auditor completes)
 
-Spawn one `general-purpose` subagent. See `references/agents.md` for the full prompt spec. Inputs: brain snapshot, skills snapshot, auditor report, `brain/principles.md`.
+Use the brain snapshot, skills snapshot, auditor report, and `brain/principles.md` to cover three concerns in one pass.
 
-Combines three concerns in a single pass:
 - **Synthesis**: Proposes missing wikilinks, flags principle tensions, suggests clarifications.
 - **Distillation**: Identifies recurring patterns that reveal unstated principles. New principles must be (1) independent, (2) evidenced by 2+ notes, (3) actionable.
 - **Skill review**: Cross-references skills against brain principles. Finds contradictions, missed structural enforcement, redundant instructions.
@@ -57,8 +59,8 @@ Apply all changes directly. The user reviews the diff.
 - **Tensions**: Reword to clarify boundaries
 - **New principles**: Only from the distillation section, only if genuinely independent. Write brain files and update `brain/principles.md`
 - **Merge principles**: Look for principles that are subsets or specific applications of each other — merge the narrower into the broader
-- **CLAUDE.md issues**: Rewrite or delete
-- **Stale memories**: Delete or rewrite
+- **Project instructions**: Revise or remove outdated brain guidance
+- **Stale auto-memory**: Delete or rewrite only in the Claude Code directory supplied in step 1
 
 ### 7. Housekeep
 
