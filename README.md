@@ -2,13 +2,54 @@
 
 ![brainmaxxing](brainmaxxing.png)
 
-Stupid simple persistent memory for Claude Code. A markdown vault that your agent reads at session start and writes to when it learns something. It's also an [Obsidian](https://obsidian.md) vault, so you can browse your agent's memory yourself.
+Persistent memory for coding agents. Your project keeps its notes in `brain/`, a folder of Markdown files you can open in [Obsidian](https://obsidian.md). Switch agents without moving your memory.
 
-Comes with 16 engineering principles as starter content and six skills. Four form a learning loop: `reflect` after sessions, `ruminate` over past conversations, `meditate` to audit and prune. Two support structured work: `plan` for breaking down tasks into phased plans, `review` for principle-grounded code and plan review. Two hooks handle the plumbing: injecting the brain index at startup and rebuilding it when files change.
+Brainmaxxing ships as an [Agent Plugins 1.1](https://agent-plugins.org/specification) package with six [Agent Skills](https://agentskills.io/specification), two optional hooks and 16 starter principles. Claude Code and skills-only clients work too.
+
+## Get started
+
+Clone this repository **outside** your project. From your project root, set `BM` to the absolute path of that checkout:
+
+```sh
+BM=/absolute/path/to/brainmaxxing
+rsync -r --ignore-existing "$BM/brain/" brain/
+```
+
+Copy [AGENTS.md](AGENTS.md) into the project, or merge its Brain section once if you already have instructions. The vault belongs to your project. Updating the plugin doesn't require copying the starter notes again.
+
+Load the checkout root (the directory containing `plugin.json`) with your client's plugin loader. For example, in **GitHub Copilot CLI**:
+
+```sh
+copilot --plugin-dir "$BM"
+```
+
+This loads the plugin for that session. Enable hooks only for a checkout you trust. Try asking your agent to **reflect on this session**.
+
+### Other clients
+
+- **Skills only:** Copy the six directories from `skills/` into your client's skill directory, such as `.agents/skills/`. Include scripts and references. Use the real directories, not the checkout's symlinks.
+- **Claude Code:** Copy or link the six skill directories into `.claude/skills/`. For automation, merge the two hooks from [`.claude/settings.json`](.claude/settings.json) into your settings. Claude Code 2.1.277+ [reads `AGENTS.md` directly](https://code.claude.com/docs/en/memory#agents-md) by default when no `CLAUDE.md` or `CLAUDE.local.md` takes precedence. Otherwise, import `@AGENTS.md` once in your project's `CLAUDE.md`.
+- **Upgrading a copied install:** Keep `brain/`. Compare your local `.agents/skills/` against `skills/` and preserve any customizations before switching. Replace old Brainmaxxing hook entries rather than appending duplicates. Use one discovery path and one set of hooks per client.
+
+### How the index stays current
+
+On macOS and Linux with Python 3.9+, `SessionStart` supplies `brain/index.md` as context. `PostToolUse` rebuilds its links when a reported file edit changes which notes exist. The portable hooks use the project's Git root, or the session directory outside Git. Claude Code uses its project root.
+
+Without hooks, read `brain/index.md` at startup. After shell edits or changes your client doesn't report, refresh the index from the project root:
+
+```sh
+python3 "$BM/skills/brain/scripts/index.py" refresh --project .
+```
+
+Without Python, maintain `[[wikilinks]]` by hand. Keep the root index link-only: a rebuild regenerates it from filenames. Keep your notes in separate files.
+
+## Usage
+
+Ask for a skill by name or use your client's command syntax. Start with `reflect`.
 
 ```mermaid
 graph LR
-    A[talk to claude] --> B["/reflect"]
+    A[talk to agent] --> B["/reflect"]
     B --> C["brain/"]
     C --> D["/meditate"]
     D --> E[your skills get better]
@@ -23,32 +64,14 @@ graph LR
     J --> K[accept or revise]
 ```
 
-## Usage
-
-**`/reflect`**: Run this at the end of a session, or after Claude makes a mistake and you correct it. It scans the conversation for things worth remembering and writes them to the brain. Most of your brain content will come from this.
-
-**`/meditate`**: Run this after your brain has accumulated some content. It reviews your skills against what's in the brain, finds contradictions, and suggests improvements to them. Also prunes stale notes and surfaces unstated principles hiding across multiple entries.
-
-**`/ruminate`**: Run this occasionally (weekly, monthly, whenever). It digs through your past Claude Code conversations looking for patterns that `/reflect` missed. Corrections you gave, preferences you repeated, knowledge that never got captured. Good for bootstrapping a brain from an existing conversation history.
-
-**`/plan`**: Run this when you have a medium-to-large task that spans multiple files or has unclear scope. It breaks the work into small, phased plans grounded in your principles and writes them to `brain/plans/`. Planning only — it won't implement anything.
-
-**`/review`**: Run this on code changes or plans. It walks through architecture, code quality, tests, and performance, numbering each issue with severity and tradeoff options. Checks principle compliance and scope discipline.
-
-You don't need to use all of these. `/reflect` alone gets you most of the value.
-
-## Installation
-
-Tell Claude Code:
-
-> Install brainmaxxing from https://github.com/poteto/brainmaxxing into this project.
-
-It needs to:
-
-1. Copy `brain/` into the project root (the starter vault)
-2. Copy `.agents/skills/` (brain, reflect, ruminate, meditate, plan, review)
-3. Copy `.claude/hooks/` and merge hook config into `.claude/settings.json`
-4. Append the brain instructions from `CLAUDE.md` into the project's `CLAUDE.md`
+| Skill | What it does |
+| --- | --- |
+| `brain` | Reads and organizes notes and indexes. |
+| `reflect` | Saves useful corrections and decisions from the current session. |
+| `ruminate` | Finds patterns in transcripts you supply as text, Markdown or a selected Claude Code JSONL archive. |
+| `meditate` | Prunes stale notes and checks skills against your principles. |
+| `plan` | Writes a phased plan to `brain/plans/` without implementing it. |
+| `review` | Checks changes or plans against your principles without editing files. |
 
 ## License
 

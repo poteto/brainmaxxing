@@ -7,7 +7,7 @@ description: >-
 
 # Brain
 
-Persistent memory across sessions. Obsidian vault at `brain/`.
+Work in the **user's project**. Resolve `brain/` there, never relative to the installed plugin. If `brain/index.md` is missing, explain the one-time vault setup before writing. Resolve bundled scripts relative to this `SKILL.md`.
 
 The brain is the foundation of the entire workflow — every agent, skill, and session reads it. Low-quality or speculative content degrades everything downstream. Before adding anything, ask: "Does this genuinely improve how the system operates?" If the answer isn't a clear yes, don't write it.
 
@@ -50,7 +50,9 @@ Format: `[[section/file-name]]`. Resolution order: same directory, then relative
 
 ## After Writing
 
-Update `brain/index.md` for any files you added or removed. Also update the relevant entrypoint when applicable. Keep indexes link-only and scannable.
+Update the relevant topic index. After adding, moving or removing notes, check `brain/index.md` even if hooks are enabled. Shell edits and some clients don't supply file events.
+
+If the root index is stale, run `python3 "<brain skill directory>/scripts/index.py" refresh --project "<project root>"` (macOS or Linux). Without script access, update the links by hand. Keep indexes link-only and scannable.
 
 ## Durability Test
 
@@ -58,7 +60,7 @@ Ask: "Would I include this in a prompt for a *different* task?"
 
 - **Yes** -> write to `brain/`. It's durable knowledge.
 - **No, it's plan-specific** -> update the plan's docs instead.
-- **No, it's a skill issue** -> update the skill file directly.
+- **No, it's a skill issue** -> update the project-owned source or propose the change. Don't edit an installed plugin cache.
 - **No, it needs follow-up work** -> file a todo.
 
 ## Maintenance

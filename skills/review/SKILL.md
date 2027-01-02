@@ -9,7 +9,7 @@ description: >-
 
 Thorough review grounded in project principles. **Do NOT make changes — the review is the deliverable.**
 
-**Use Tasks to track progress.** Create a task for each step below (TaskCreate), mark each in_progress when starting and completed when done (TaskUpdate). Check TaskList after each step.
+Track progress with the client's task list if available, or a short checklist.
 
 ## Step 1 — Load Principles
 
@@ -27,24 +27,15 @@ Auto-detect review mode from change size:
 
 ## Step 3 — Gather Context
 
-For **SMALL CHANGE** reviews, read files directly in the main context — delegation overhead exceeds the cost of reading a few files.
+Read files directly. For a big change, delegate independent areas if the client supports it, or review them in sequence.
 
-For **BIG CHANGE** reviews, delegate exploration to subagents via the `Task` tool.
-
-Spawn exploration agents (subagent_type: `Explore`) to:
 - Read the code or plan under review
 - Identify dependencies, callers, and downstream effects
 - Map relevant types, tests, and infrastructure
 
-Run multiple agents in parallel when investigating independent areas.
-
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match the review's domain.
-
-**Invoke matched skills now** — read their output and use domain guidance to inform your review.
-
-For domains not covered by installed skills, use `find-skills` to search for a relevant skill.
+Use relevant skills from the client's catalog or read their `SKILL.md` files. If none apply, use the project's own documentation and conventions.
 
 ## Step 5 — Assessment Pipeline
 
@@ -109,7 +100,7 @@ For each changed file, check against loaded principles. Common violations:
 - **medium**: Worth fixing but not blocking on its own. Multiple mediums may trigger rejection.
 - **low**: Style, documentation, minor improvements. Note but don't block on these.
 
-When using `AskUserQuestion`, label each option with issue NUMBER and option LETTER. Recommended option is always first.
+Label each option with issue NUMBER and option LETTER. Put the recommended option first.
 
 ## Step 7 — Verdict
 

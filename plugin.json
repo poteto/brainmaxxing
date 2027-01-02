@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "brainmaxxing",
+  "description": "Keep project knowledge in a Markdown vault with skills for reflection, planning and review.",
+  "license": "MIT"
+}

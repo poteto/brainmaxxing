@@ -8,7 +8,7 @@ output="${2:?Usage: snapshot.sh <dir> <output-file>}"
 
 : > "$output"
 
-find "$dir" -name '*.md' -type f -not -path '*/node_modules/*' | sort | while IFS= read -r f; do
+find -H "$dir" -name '*.md' -type f -not -path '*/node_modules/*' | sort | while IFS= read -r f; do
   printf '=== %s ===\n' "$f" >> "$output"
   cat "$f" >> "$output"
   printf '\n\n' >> "$output"
