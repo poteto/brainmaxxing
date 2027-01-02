@@ -8,7 +8,7 @@ cat > /dev/null
 
 set -euo pipefail
 
-BRAIN_DIR="${CLAUDE_PROJECT_DIR}/brain"
+BRAIN_DIR="${CLAUDE_PROJECT_DIR//\\//}/brain"  # Windows: normalize backslashes so sed works
 INDEX="${BRAIN_DIR}/index.md"
 
 [ -d "$BRAIN_DIR" ] || exit 0
