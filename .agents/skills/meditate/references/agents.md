@@ -5,7 +5,7 @@ All agents are spawned as `subagent_type: "general-purpose"`. All agents are **r
 ## Common prompt inclusions
 
 Every agent prompt should include:
-- Brain snapshot path: `/tmp/brain-snapshot.md` — Read this one file for all brain content
+- Brain snapshot path: `$SCRATCH/brain-snapshot.md` (pass the full path) — Read this one file for all brain content
 - Brain vault path: `brain/`
 - Use Glob/Grep only for **codebase verification**, not for reading brain/skill files
 - Return a structured markdown report
@@ -16,7 +16,7 @@ Every agent prompt should include:
 
 Prompt spec:
 
-- Read `/tmp/brain-snapshot.md` and parse it to build a wikilink map — no individual brain file reads needed
+- Read `$SCRATCH/brain-snapshot.md` and parse it to build a wikilink map — no individual brain file reads needed
 - Use the file headers (`=== path ===`) as the on-disk file list for orphan detection
 - Cross-reference each note against the current codebase state (check if referenced files, patterns, tools, or decisions still exist) — the only part that requires Read/Grep/Glob calls
 - Flag notes as:
@@ -33,7 +33,7 @@ Prompt spec:
 
 ## Reviewer
 
-**Inputs:** brain snapshot, skills snapshot (`/tmp/skills-snapshot.md`), auditor report, `brain/principles.md`.
+**Inputs:** brain snapshot, skills snapshot (`$SCRATCH/skills-snapshot.md`), auditor report, `brain/principles.md`.
 
 Single agent that combines synthesis, distillation, and skill review in one pass. Produces three report sections.
 

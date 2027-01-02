@@ -13,19 +13,23 @@ Mine conversation history for brain-worthy knowledge that was never captured. Co
 
 ### 1. Read the brain
 
-Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot-ruminate.md`. Pass the snapshot path to each analysis agent. This avoids loading the full brain into the ruminate orchestrator's context.
+Set `SCRATCH` to your session scratchpad or OS temp directory (avoid `/tmp` on Windows, where the Read tool cannot open MSYS paths). Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ "$SCRATCH/brain-snapshot-ruminate.md"`. Pass the snapshot path to each analysis agent. This avoids loading the full brain into the ruminate orchestrator's context.
 
 ### 2. Locate conversations
 
 Find the project conversation directory:
 
 ```
-~/.claude/projects/-<cwd-with-dashes-replacing-slashes>/
+~/.claude/projects/<cwd-with-dashes-replacing-punctuation>/
 ```
+
+For example, `/Users/me/app` becomes `-Users-me-app`, and `D:\My_App` on Windows becomes `D--My-App`.
 
 ### 3. Extract conversations
 
-Run the extraction script to parse JSONL conversation files into readable text and split into batches:
+Set `OUT_DIR` to a new, empty directory inside `SCRATCH`.
+
+Run the extraction script to parse JSONL conversation files into readable text and split into batches (use `python -X utf8` on Windows if `python3` is not available):
 
 ```bash
 python3 .agents/skills/ruminate/scripts/extract-conversations.py "$CONV_DIR" "$OUT_DIR" --batches N

@@ -13,9 +13,11 @@ description: >-
 
 ### 1. Build snapshots
 
+Set `SCRATCH` to your session scratchpad or OS temp directory (avoid `/tmp` on Windows, where the Read tool cannot open MSYS paths).
+
 ```bash
-sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot.md
-sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ /tmp/skills-snapshot.md
+sh .agents/skills/meditate/scripts/snapshot.sh brain/ "$SCRATCH/brain-snapshot.md"
+sh .agents/skills/meditate/scripts/snapshot.sh .agents/skills/ "$SCRATCH/skills-snapshot.md"
 ```
 
 Files are delimited with `=== path/to/file.md ===` headers. Also locate the auto-memory directory (`~/.claude/projects/<project>/memory/`).
