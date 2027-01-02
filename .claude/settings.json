@@ -6,18 +6,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/inject-brain.sh"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/brain/scripts/index.py\" session --claude \"$CLAUDE_PROJECT_DIR\""
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "brain/",
+        "matcher": "^(Edit|Write|MultiEdit)$",
         "hooks": [
           {
             "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/auto-index-brain.sh"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/brain/scripts/index.py\" post-tool --claude \"$CLAUDE_PROJECT_DIR\""
           }
         ]
       }

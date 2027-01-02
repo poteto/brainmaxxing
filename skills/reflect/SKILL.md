@@ -23,7 +23,7 @@ Review the conversation and persist learnings — to `brain/`, to skill files, o
    - Repeated manual steps that could be automated or encoded
 3. **Skip** anything trivial or already captured in existing brain files
 4. **Route each learning** to the right destination (see Routing below)
-5. **Update `brain/index.md`** if any brain files were added or removed
+5. **Check the indexes** after adding, moving or removing files. Refresh stale links using the `brain` skill or edit them by hand.
 
 ## Routing
 
@@ -41,9 +41,9 @@ Codebase knowledge, principles, gotchas — anything that informs future session
 - Group in directories with index files using `[[wikilinks]]`.
 - No inlined content in index files.
 
-### Skill improvements (`.agents/skills/<skill>/`)
+### Skill improvements
 
-If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
+If a learning is about a skill's process, prompts or edge cases, update its project-owned source. For installed plugins, propose the change instead of editing the cache.
 
 ### Backlog items
 
