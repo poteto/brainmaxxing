@@ -10,7 +10,7 @@ description: >-
 
 Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. **Do NOT implement anything — the plan is the deliverable.**
 
-**Use Tasks to track progress.** Create a task for each step (TaskCreate), mark each in_progress when starting and completed when done (TaskUpdate). Check TaskList after completing each step.
+Track each step with a task list or checklist. Mark it in progress when you start, mark it complete when you finish, then check what's next.
 
 ## Step 0 — Triage Complexity
 
@@ -33,7 +33,7 @@ Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked pri
 
 ## Step 2 — Define Scope and Constraints
 
-Use `AskUserQuestion` to resolve ambiguity before exploring the codebase:
+Ask the user to resolve ambiguity before exploring the codebase:
 
 - What is in scope vs explicitly out of scope?
 - Are there constraints (dependencies, platform requirements, existing patterns to preserve)?
@@ -41,23 +41,22 @@ Use `AskUserQuestion` to resolve ambiguity before exploring the codebase:
 
 Frame questions with concrete options. If the request is already clear, confirm scope boundaries briefly and move on.
 
-## Step 3 — Explore Context with Subagents
+## Step 3 — Explore Context
 
-**Always** delegate exploration to subagents via the `Task` tool. Never do large-scale codebase exploration in the main context.
+Delegate exploration to read-only subagents when available. Otherwise, use focused searches yourself.
 
-Spawn exploration agents (subagent_type: `Explore`) to:
 - Read existing code in affected areas
 - Identify patterns, conventions, and dependencies
 - Map architecture relevant to the change
 - Find tests, types, and related infrastructure
 
-Run multiple agents in parallel when investigating independent areas.
+If delegating, investigate independent areas in parallel.
 
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
+Check installed skills (`.agents/skills/`, `.dsh/skills/`, `.claude/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
-If the plan touches a domain **not covered** by installed skills, use `find-skills` to search for a relevant skill. If one is found, install it (project-local) and incorporate its guidance. Note what was installed so the user can see it. After the plan is written, delete any one-off skills that won't be needed again.
+If the plan touches a domain **not covered** by installed skills, use `find-skills` if available to search for a relevant skill. If one is found, install it (project-local) and incorporate its guidance. Note what was installed so the user can see it. After the plan is written, delete any one-off skills that won't be needed again.
 
 ## Step 5 — Write the Plan
 
@@ -112,7 +111,7 @@ Each phase file must include:
 
 Order phases per the sequencing principle: infrastructure and shared types first, features after. Each phase should be independently shippable.
 
-**Skill changes:** If a phase involves creating or updating a skill (any file in `.claude/skills/` or `.agents/skills/`), the phase must instruct the implementer to use the `skill-creator` skill during that phase.
+**Skill changes:** If a phase involves creating or updating a skill in a project skill directory, instruct the implementer to use `skill-creator` if available.
 
 ### Redesign check
 
@@ -147,7 +146,7 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
+Check `brain/index.md` and add any missing wikilinks to the new plan files. DSH has no auto-index hook.
 
 ## Step 8 — Present to User
 

@@ -2,9 +2,9 @@
 
 ![brainmaxxing](brainmaxxing.png)
 
-Stupid simple persistent memory for Claude Code. A markdown vault that your agent reads at session start and writes to when it learns something. It's also an [Obsidian](https://obsidian.md) vault, so you can browse your agent's memory yourself.
+Stupid simple persistent memory for Claude Code and [DeepSeek Harness (DSH)](#deepseek-harness-dsh). A markdown vault that your agent reads before starting work and writes to when it learns something. It's also an [Obsidian](https://obsidian.md) vault, so you can browse your agent's memory yourself.
 
-Comes with 16 engineering principles as starter content and six skills. Four form a learning loop: `reflect` after sessions, `ruminate` over past conversations, `meditate` to audit and prune. Two support structured work: `plan` for breaking down tasks into phased plans, `review` for principle-grounded code and plan review. Two hooks handle the plumbing: injecting the brain index at startup and rebuilding it when files change.
+Comes with 16 engineering principles as starter content and six skills. Use `brain` to read and write notes, `reflect` after sessions, `ruminate` over past Claude Code conversations, and `meditate` to audit and prune. Use `plan` to break down tasks into phases and `review` to check code and plans against your principles. Two Claude Code hooks are included for loading the brain index at startup and rebuilding it when files change.
 
 ```mermaid
 graph LR
@@ -39,6 +39,8 @@ You don't need to use all of these. `/reflect` alone gets you most of the value.
 
 ## Installation
 
+### Claude Code
+
 Tell Claude Code:
 
 > Install brainmaxxing from https://github.com/poteto/brainmaxxing into this project.
@@ -49,6 +51,16 @@ It needs to:
 2. Copy `.agents/skills/` (brain, reflect, ruminate, meditate, plan, review)
 3. Copy `.claude/hooks/` and merge hook config into `.claude/settings.json`
 4. Append the brain instructions from `CLAUDE.md` into the project's `CLAUDE.md`
+
+### DeepSeek Harness (DSH)
+
+1. Copy [`brain/`](brain/) and [`.agents/skills/`](.agents/skills/) into the same paths at your project root. Merge with any existing notes and skills.
+2. Copy [`AGENTS.md`](AGENTS.md) to the project root, or merge its Brain section into your existing `AGENTS.md`.
+3. Start DSH in the project. It reads `AGENTS.md` and automatically discovers all six skills in `.agents/skills/`. Type `/reflect` after a correction or `/review` to review a change.
+
+DSH doesn't run the Claude Code hooks. The instructions in `AGENTS.md` tell the agent to read `brain/index.md` first and maintain it by hand. If you add, move, or remove notes yourself, update the index too.
+
+`/ruminate` can only mine this project's Claude Code history. It can't read DSH sessions.
 
 ## License
 
